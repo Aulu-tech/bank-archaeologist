@@ -1,6 +1,7 @@
 package com.bankarchaeologist;
 
 import com.google.gson.Gson;
+import net.runelite.client.util.Filepath;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -63,7 +64,7 @@ public class BankArchaeologistPluginTest
         inject("history", new BankHistory());
         inject("profile", "test-account");
         inject("storageKey", HistoryStore.key("test-account"));
-        inject("store", new HistoryStore(folder.getRoot().toPath(), gson));
+        inject("store", new HistoryStore(() -> Filepath.Unchecked.getRooted(folder.getRoot().toPath()), gson));
         inject("storage", executor);
         inject("nextBirthday", Long.MAX_VALUE);
         when(config.getRSProfileKey()).thenReturn("test-account");
@@ -274,7 +275,7 @@ public class BankArchaeologistPluginTest
         plugin.onRuneScapeProfileChanged(new RuneScapeProfileChanged("test-account", "second-account"));
         executor.submit(() -> {}).get(5, TimeUnit.SECONDS);
         assertTrue(history().items.isEmpty());
-        BankHistory original = new HistoryStore(folder.getRoot().toPath(), gson).load(HistoryStore.key("test-account"));
+        BankHistory original = new HistoryStore(() -> Filepath.Unchecked.getRooted(folder.getRoot().toPath()), gson).load(HistoryStore.key("test-account"));
         assertEquals(20, original.items.get(100).quantity);
         assertEquals(HistoryStore.key("second-account"), read("storageKey"));
     }
@@ -286,7 +287,7 @@ public class BankArchaeologistPluginTest
         assertTrue(executor.awaitTermination(5, TimeUnit.SECONDS));
         frame(10, 10, 0);
         assertNull(history());
-        assertEquals(20, new HistoryStore(folder.getRoot().toPath(), gson)
+        assertEquals(20, new HistoryStore(() -> Filepath.Unchecked.getRooted(folder.getRoot().toPath()), gson)
             .load(HistoryStore.key("test-account")).items.get(100).quantity);
     }
 

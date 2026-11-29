@@ -28,7 +28,6 @@ import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.Notifier;
-import net.runelite.client.RuneLite;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.Subscribe;
@@ -44,6 +43,8 @@ import net.runelite.client.ui.overlay.tooltip.Tooltip;
 import net.runelite.client.ui.overlay.tooltip.TooltipManager;
 
 @PluginDescriptor(name = "Bank Archaeologist",
+    internalName = "bank-archaeologist",
+    legacyDataDirectory = "bank-archaeologist",
     description = "Bank item ages, hover tooltips, and deposit and withdrawal history",
     tags = {"bank", "history", "items", "tracking", "statistics"})
 public class BankArchaeologistPlugin extends Plugin
@@ -91,7 +92,7 @@ public class BankArchaeologistPlugin extends Plugin
         testingTools = requestedPreview != null;
         System.clearProperty("bankarchaeologist.screenshotItem");
         System.clearProperty("bankarchaeologist.screenshotProfile");
-        store = new HistoryStore(RuneLite.RUNELITE_DIR.toPath().resolve("bank-archaeologist"), gson);
+        store = new HistoryStore(this::getPluginDirectory, gson);
         storage = Executors.newSingleThreadExecutor(r -> {
             Thread thread = new Thread(r, "bank-archaeologist-storage");
             thread.setDaemon(true);

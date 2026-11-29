@@ -3,22 +3,29 @@ package com.bankarchaeologist;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.io.IOException;
+import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Map;
+import net.runelite.client.util.Filepath;
 
 /** Local, account-separated history. Failed reads never become an empty replacement file. */
 final class HistoryStore
 {
-    private final Path directory;
+    @FunctionalInterface
+    interface Directory
+    {
+        Filepath get() throws IOException;
+    }
+
+    private final Directory directory;
     private final Gson gson;
 
-    HistoryStore(Path directory, Gson gson) { this.directory = directory; this.gson = gson; }
+    // Resolve on the storage worker: RuneLite may migrate the legacy directory here.
+    HistoryStore(Directory directory, Gson gson) { this.directory = directory; this.gson = gson; }
 
     static String key(String profile)
     {
@@ -34,12 +41,13 @@ final class HistoryStore
 
     BankHistory load(String key) throws IOException
     {
-        Path file = file(key);
-        if (!Files.exists(file)) { return new BankHistory(); }
-        if (Files.size(file) > 64 * 1024 * 1024) { throw new IOException("History file is too large"); }
-        try
+        String name = filename(key);
+        Filepath file = directory.get().joinSegment(name);
+        if (!file.exists()) { return new BankHistory(); }
+        if (file.size() > 64 * 1024 * 1024) { throw new IOException("History file is too large"); }
+        try (Reader reader = file.openBufferedReader())
         {
-            JsonObject document = gson.fromJson(Files.readString(file), JsonObject.class);
+            JsonObject document = gson.fromJson(reader, JsonObject.class);
             if (document == null || !document.has("version") || !document.has("items"))
             { throw new IllegalArgumentException("Incomplete history"); }
             BankHistory history = gson.fromJson(document, BankHistory.class);
@@ -51,25 +59,27 @@ final class HistoryStore
 
     void save(String key, String json) throws IOException
     {
-        Path file = file(key);
-        Files.createDirectories(directory);
-        Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.writeString(temporary, json, StandardCharsets.UTF_8);
-        if (Files.exists(file))
+        String name = filename(key);
+        Filepath root = directory.get();
+        root.createDirectories();
+        Filepath file = root.joinSegment(name);
+        Filepath temporary = root.joinSegment(name + ".tmp");
+        temporary.write(json);
+        if (file.exists())
         {
-            Files.copy(file, file.resolveSibling(file.getFileName() + ".bak"), StandardCopyOption.REPLACE_EXISTING);
+            file.copyTo(root.joinSegment(name + ".bak"), StandardCopyOption.REPLACE_EXISTING);
         }
-        try { Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
+        try { temporary.moveTo(file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
         catch (AtomicMoveNotSupportedException e)
         {
-            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            temporary.moveTo(file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
-    private Path file(String key)
+    private static String filename(String key)
     {
         if (key == null || !key.matches("[a-f0-9]{64}")) { throw new IllegalArgumentException("Invalid history key"); }
-        return directory.resolve(key + ".json");
+        return key + ".json";
     }
 
     private static void validate(BankHistory history)
