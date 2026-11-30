@@ -115,7 +115,8 @@ public class BankArchaeologistPluginTest
         hover(100, InterfaceID.Bankmain.ITEMS);
         plugin.onBeforeRender(new BeforeRender());
         assertEquals(1, tooltips.getTooltips().size());
-        assertTrue(tooltips.getTooltips().get(0).getText().contains("First tracked"));
+        assertTrue(tooltips.getTooltips().get(0).getText().startsWith("<col=aaa4af>In bank:"));
+        assertFalse(tooltips.getTooltips().get(0).getText().contains("First tracked"));
         assertTrue(tooltips.getTooltips().get(0).getText().contains("Last withdrawn"));
     }
 

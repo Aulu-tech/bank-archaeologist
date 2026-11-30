@@ -6,9 +6,11 @@ Made by **Siss**.
 
 ## Bank tooltips
 
-Hover over an item in your bank to see when it was first tracked, its latest deposit and withdrawal, and how long it has been untouched. Tooltips appear only inside the open bank.
+Hover over an item in your bank to see its current bank stay, latest deposit and withdrawal, and withdrawal count. Tooltips appear only inside the open bank. Item names, first tracked dates, and years are hidden by default; each can be enabled in settings.
 
 ![Item history shown while hovering over Coins in the bank](docs/images/bank-hover.png)
+
+*Shown with item name, first tracked date, and years enabled.*
 
 ## Sidebar
 
@@ -31,6 +33,9 @@ Withdrawing the last of an item ends its bank stay. Returning it starts a new st
 ## Settings
 
 - **Bank item tooltips:** turn bank hover information on or off.
+- **Tooltip: show years:** include the year in tooltip dates. Off by default.
+- **Tooltip: first tracked:** show when an item was first tracked. Off by default.
+- **Tooltip: item name:** show the item name above its history. Off by default.
 - **Dust collector age:** days without an observed quantity change before an item counts as untouched. Defaults to 90 days.
 - **Bank birthdays:** notifications at 30, 90, 180, and 365 days, then each year of a recorded bank stay.
 - **Screenshot tools:** display older dates for a selected item using test data. **Undo preview** restores the normal display. Saved history and birthday notifications are unaffected.

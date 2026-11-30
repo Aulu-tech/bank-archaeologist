@@ -390,7 +390,7 @@ public class BankArchaeologistPlugin extends Plugin
         if (entry == null || entry.quantity == 0) { return; }
         tooltipManager.add(new Tooltip(BankTooltip.text(displayEntry(entry),
             itemManager.getItemComposition(entry.id).getName(), System.currentTimeMillis(),
-            config.dustDays(), Objects.equals(previewItem, entry.id))));
+            config, Objects.equals(previewItem, entry.id))));
     }
 
     private BankHistory.Entry displayEntry(BankHistory.Entry entry)

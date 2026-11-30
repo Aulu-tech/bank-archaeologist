@@ -96,7 +96,7 @@ public final class BankArchaeologistPreview
         graphics.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
         graphics.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         TooltipComponent tooltip = new TooltipComponent();
-        tooltip.setText(BankTooltip.text(old, "Coins", now, 90, true));
+        tooltip.setText(BankTooltip.text(old, "Coins", now, new BankArchaeologistConfig() {}, true));
         tooltip.setPosition(new Point(12, 12));
         Dimension size = tooltip.render(graphics);
         graphics.dispose();
